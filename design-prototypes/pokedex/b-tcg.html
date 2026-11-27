@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design B — Trainer's Binder (TCG cards)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --parchment:#f5efdc;
+    --cream:#fffaf0;
+    --sand:#e9dec2;
+    --ink:#2b2a26;
+    --bark:#24382b;
+    --leaf:#33713f;
+    --moss:#6f9f63;
+    --berry:#d8433b;
+    --honey:#f2be3c;
+    --azure:#3f6fb5;
+    --pixel:'Press Start 2P', 'Courier New', monospace;
+    --silk:'Silkscreen', 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background-color:var(--parchment);
+    background-image:
+      radial-gradient(rgba(36,56,43,.05) 1px, transparent 1px);
+    background-size:20px 20px;
+    padding:24px 24px 46px;
+    font-family:var(--silk);
+    color:var(--ink);
+  }
+
+  .binder-head{
+    max-width:1120px;margin:0 auto 18px;text-align:center;
+  }
+  .binder-head h1{
+    font-family:var(--pixel);font-size:22px;color:var(--bark);
+    text-shadow:3px 3px 0 var(--honey);margin:0 0 12px;
+  }
+  .binder-head p{
+    display:inline-block;margin:0;
+    background:var(--leaf);color:var(--cream);
+    border:3px solid var(--bark);box-shadow:4px 4px 0 var(--bark);
+    padding:9px 14px;font-size:11px;letter-spacing:1px;
+  }
+
+  .grid{
+    max-width:1120px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:var(--cream);
+    border:5px solid var(--bark);
+    box-shadow:7px 7px 0 var(--bark);
+    padding:9px;
+    position:relative;
+  }
+  .card:nth-child(odd){transform:rotate(-.7deg);}
+  .card:nth-child(even){transform:rotate(.7deg);}
+  .card:hover{transform:rotate(0) translate(-2px,-2px);box-shadow:9px 9px 0 var(--bark);}
+
+  .card-top{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--bark);color:var(--cream);
+    padding:7px 11px;font-family:var(--pixel);font-size:10px;
+  }
+  .card-top .hp{color:var(--berry);text-shadow:1px 1px 0 var(--ink);}
+  .card-top .hp b{color:var(--honey);}
+
+  .art-window{
+    height:110px;margin-top:8px;
+    border:4px solid var(--bark);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,255,255,.35), transparent 60%),
+      #dff0cf;
+  }
+  .art-window::before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(45deg, rgba(36,56,43,.07) 25%, transparent 25%, transparent 75%, rgba(36,56,43,.07) 75%),
+      linear-gradient(45deg, rgba(36,56,43,.07) 25%, transparent 25%, transparent 75%, rgba(36,56,43,.07) 75%);
+    background-position:0 0,10px 10px;background-size:20px 20px;
+  }
+  .art-window svg{position:relative;image-rendering:pixelated;display:block;}
+  .art-window.a1{background-color:#dff0cf;}
+  .art-window.a2{background-color:#d7e7f5;}
+  .art-window.a3{background-color:#f7e9bf;}
+  .art-window.a4{background-color:#e3dbf4;}
+  .art-window.a5{background-color:#d6eef0;}
+  .art-window.a6{background-color:#f7dede;}
+
+  .name-banner{
+    margin-top:9px;
+    background:var(--honey);
+    border:4px solid var(--bark);
+    box-shadow:3px 3px 0 var(--bark);
+    padding:8px 10px;
+    font-family:var(--pixel);font-size:10px;color:var(--bark);
+    text-align:center;line-height:1.4;
+  }
+  .meta-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:8px;}
+  .type-chip{
+    background:var(--leaf);color:var(--cream);
+    border:3px solid var(--bark);
+    padding:6px 8px;font-size:9px;letter-spacing:.5px;
+  }
+  .type-chip.azure{background:var(--azure);}
+  .type-chip.berry{background:var(--berry);}
+  .type-chip.honey{background:var(--honey);color:var(--ink);}
+  .rarity{font-family:var(--pixel);font-size:9px;color:var(--berry);}
+
+  .ability{
+    margin-top:9px;
+    background:var(--sand);
+    border-left:5px solid var(--honey);
+    padding:8px 10px;
+    font-size:10px;line-height:1.55;color:var(--ink);
+    min-height:66px;
+  }
+  .ability b{font-family:var(--pixel);font-size:8px;color:var(--bark);display:block;margin-bottom:5px;}
+
+  .tech-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-bottom:3px;}
+  .tag{
+    background:var(--cream);
+    border:2px solid var(--bark);
+    padding:4px 6px;font-size:9px;color:var(--bark);
+    box-shadow:2px 2px 0 var(--bark);
+  }
+  .card-no-watermark{
+    position:absolute;right:14px;top:46px;
+    font-family:var(--pixel);font-size:40px;color:var(--bark);opacity:.06;
+    pointer-events:none;
+  }
+
+  .caption{
+    position:fixed;bottom:10px;left:0;right:0;text-align:center;
+    font-family:var(--silk);font-size:10px;color:var(--bark);opacity:.45;
+    letter-spacing:1px;
+  }
+  @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+  <div class="binder-head">
+    <h1>TRAINER'S BINDER</h1>
+    <p>FIRST EDITION · 13 CARDS TO COLLECT · SET 01</p>
+  </div>
+
+  <main class="grid">
+
+    <!-- CARD 1 — IRIS ERP -->
+    <article class="card">
+      <div class="card-no-watermark">01</div>
+      <div class="card-top"><span>No.001</span><span class="hp">HP <b>90</b></span></div>
+      <div class="art-window a1">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="gear icon">
+          <rect x="5" y="1" width="2" height="1" fill="#f2be3c"/>
+          <rect x="5" y="10" width="2" height="1" fill="#f2be3c"/>
+          <rect x="1" y="5" width="1" height="2" fill="#f2be3c"/>
+          <rect x="10" y="5" width="1" height="2" fill="#f2be3c"/>
+          <rect x="3" y="3" width="6" height="6" fill="#f2be3c"/>
+          <rect x="4" y="2" width="4" height="8" fill="#f2be3c"/>
+          <rect x="2" y="4" width="8" height="4" fill="#f2be3c"/>
+          <rect x="4" y="4" width="4" height="4" fill="#24382b"/>
+          <rect x="5" y="5" width="2" height="2" fill="#fffaf0"/>
+        </svg>
+      </div>
+      <div class="name-banner">IRIS ERP</div>
+      <div class="meta-row"><span class="type-chip">◆ INFRASTRUCTURE</span><span class="rarity">★ RARE</span></div>
+      <div class="ability"><b>ABILITY: MAINTENANCE</b>Maintainer of NITK's student administrative system, serving 23,000+ users.</div>
+      <div class="tech-tags"><span class="tag">Ruby on Rails</span><span class="tag">MariaDB</span><span class="tag">Nginx</span><span class="tag">MySQL</span></div>
+    </article>
+
+    <!-- CARD 2 — Extensions Security Scanner -->
+    <article class="card">
+      <div class="card-no-watermark">02</div>
+      <div class="card-top"><span>No.002</span><span class="hp">HP <b>120</b></span></div>
+      <div class="art-window a2">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="shield icon">
+          <rect x="3" y="2" width="6" height="1" fill="#3f6fb5"/>
+          <rect x="2" y="3" width="8" height="4" fill="#3f6fb5"/>
+          <rect x="3" y="7" width="6" height="2" fill="#3f6fb5"/>
+          <rect x="4" y="9" width="4" height="1" fill="#3f6fb5"/>
+          <rect x="5" y="10" width="2" height="1" fill="#3f6fb5"/>
+          <rect x="5" y="4" width="2" height="3" fill="#fffaf0"/>
+          <rect x="4" y="5" width="4" height="1" fill="#fffaf0"/>
+        </svg>
+      </div>
+      <div class="name-banner">EXTENSIONS SECURITY SCANNER</div>
+      <div class="meta-row"><span class="type-chip azure">◆ SECURITY</span><span class="rarity">★ RARE</span></div>
+      <div class="ability"><b>ABILITY: SHARD SWARM</b>Distributed malware scanning pipeline that cut a full catalogue scan from 6 hours to 2–5 minutes.</div>
+      <div class="tech-tags"><span class="tag">C#</span><span class="tag">.NET</span><span class="tag">Azure</span><span class="tag">MCP</span></div>
+    </article>
+
+    <!-- CARD 3 — RupeeRail -->
+    <article class="card">
+      <div class="card-no-watermark">03</div>
+      <div class="card-top"><span>No.003</span><span class="hp">HP <b>80</b></span></div>
+      <div class="art-window a3">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="star icon">
+          <rect x="5" y="1" width="2" height="2" fill="#f2be3c"/>
+          <rect x="4" y="3" width="4" height="1" fill="#f2be3c"/>
+          <rect x="1" y="4" width="10" height="2" fill="#f2be3c"/>
+          <rect x="2" y="6" width="8" height="2" fill="#f2be3c"/>
+          <rect x="3" y="8" width="6" height="1" fill="#f2be3c"/>
+          <rect x="4" y="9" width="2" height="2" fill="#f2be3c"/>
+          <rect x="6" y="9" width="2" height="2" fill="#f2be3c"/>
+          <rect x="5" y="4" width="2" height="3" fill="#fffaf0"/>
+        </svg>
+      </div>
+      <div class="name-banner">RUPEERAIL</div>
+      <div class="meta-row"><span class="type-chip honey">◆ BLOCKCHAIN</span><span class="rarity">★ EPIC</span></div>
+      <div class="ability"><b>ABILITY: GASLESS TRANSFER</b>Cross-border payments on Ethereum using stablecoins and account abstraction.</div>
+      <div class="tech-tags"><span class="tag">Solidity</span><span class="tag">React</span><span class="tag">ERC-4337</span><span class="tag">TypeScript</span></div>
+    </article>
+
+    <!-- CARD 4 — Private RAG -->
+    <article class="card">
+      <div class="card-no-watermark">04</div>
+      <div class="card-top"><span>No.004</span><span class="hp">HP <b>100</b></span></div>
+      <div class="art-window a4">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="chip icon">
+          <rect x="4" y="1" width="1" height="2" fill="#f2be3c"/>
+          <rect x="7" y="1" width="1" height="2" fill="#f2be3c"/>
+          <rect x="4" y="9" width="1" height="2" fill="#f2be3c"/>
+          <rect x="7" y="9" width="1" height="2" fill="#f2be3c"/>
+          <rect x="1" y="4" width="2" height="1" fill="#f2be3c"/>
+          <rect x="1" y="7" width="2" height="1" fill="#f2be3c"/>
+          <rect x="9" y="4" width="2" height="1" fill="#f2be3c"/>
+          <rect x="9" y="7" width="2" height="1" fill="#f2be3c"/>
+          <rect x="3" y="3" width="6" height="6" fill="#24382b"/>
+          <rect x="4" y="4" width="4" height="4" fill="#33713f"/>
+          <rect x="5" y="5" width="2" height="2" fill="#b7e4a8"/>
+        </svg>
+      </div>
+      <div class="name-banner">PRIVATE RAG</div>
+      <div class="meta-row"><span class="type-chip">◆ AI · PRIVACY</span><span class="rarity">★ EPIC</span></div>
+      <div class="ability"><b>ABILITY: ENCRYPTED CORE</b>Vectorless, fully client-side RAG leveraging TEE and secure file storage.</div>
+      <div class="tech-tags"><span class="tag">React</span><span class="tag">NEAR AI TEE</span><span class="tag">NOVA SDK</span><span class="tag">TypeScript</span></div>
+    </article>
+
+    <!-- CARD 5 — Agora -->
+    <article class="card">
+      <div class="card-no-watermark">05</div>
+      <div class="card-top"><span>No.005</span><span class="hp">HP <b>110</b></span></div>
+      <div class="art-window a5">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="cloud icon">
+          <rect x="4" y="3" width="4" height="1" fill="#fffaf0"/>
+          <rect x="3" y="4" width="6" height="4" fill="#fffaf0"/>
+          <rect x="2" y="5" width="8" height="2" fill="#fffaf0"/>
+          <rect x="3" y="8" width="6" height="1" fill="#24382b"/>
+          <rect x="6" y="4" width="1" height="2" fill="#f2be3c"/>
+          <rect x="5" y="5" width="1" height="3" fill="#f2be3c"/>
+        </svg>
+      </div>
+      <div class="name-banner">AGORA</div>
+      <div class="meta-row"><span class="type-chip honey">◆ BLOCKCHAIN</span><span class="rarity">★ EPIC</span></div>
+      <div class="ability"><b>ABILITY: COMPUTE MARKET</b>A parachain-ready computation marketplace for Polkadot.</div>
+      <div class="tech-tags"><span class="tag">Rust</span><span class="tag">Substrate</span><span class="tag">React</span><span class="tag">ink!</span></div>
+    </article>
+
+    <!-- CARD 6 — ImpactChain -->
+    <article class="card">
+      <div class="card-no-watermark">06</div>
+      <div class="card-top"><span>No.006</span><span class="hp">HP <b>95</b></span></div>
+      <div class="art-window a6">
+        <svg viewBox="0 0 12 12" width="92" height="92" shape-rendering="crispEdges" aria-label="heart icon">
+          <rect x="2" y="3" width="3" height="2" fill="#d8433b"/>
+          <rect x="7" y="3" width="3" height="2" fill="#d8433b"/>
+          <rect x="1" y="4" width="10" height="3" fill="#d8433b"/>
+          <rect x="2" y="7" width="8" height="1" fill="#d8433b"/>
+          <rect x="3" y="8" width="6" height="1" fill="#d8433b"/>
+          <rect x="4" y="9" width="4" height="1" fill="#d8433b"/>
+          <rect x="5" y="10" width="2" height="1" fill="#d8433b"/>
+          <rect x="3" y="4" width="2" height="1" fill="#fffaf0"/>
+        </svg>
+      </div>
+      <div class="name-banner">IMPACTCHAIN</div>
+      <div class="meta-row"><span class="type-chip berry">◆ SOCIAL IMPACT</span><span class="rarity">★ RARE</span></div>
+      <div class="ability"><b>ABILITY: MILESTONE FUNDING</b>Blockchain-backed social good initiatives platform.</div>
+      <div class="tech-tags"><span class="tag">React</span><span class="tag">Solidity</span><span class="tag">Express</span><span class="tag">MongoDB</span></div>
+    </article>
+
+  </main>
+
+  <div class="caption">DESIGN B — prototype mockup</div>
+</body>
+</html>

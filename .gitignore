@@ -1,0 +1,47 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.js
+@core-ui
+
+# production
+/build
+.next/
+out/
+
+# testing
+/coverage
+
+# typecheck
+tsconfig.tsbuildinfo
+
+# screenshots
+shots/
+
+# swarm
+.swarm/
+
+# playwright mcp
+.playwright-mcp/
+
+# misc
+.DS_Store
+.env
+.env.*
+!.env.example
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# next.js
+.vercel
+
+# local files
+pre-cleanup-backup.tar.gz
+pokedex-design-a.png
+.trace_recover.cjs
+.edit_pokedex.py

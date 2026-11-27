@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design C — Game Boy Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --parchment:#f5efdc;
+    --cream:#fffaf0;
+    --sand:#e9dec2;
+    --ink:#2b2a26;
+    --bark:#24382b;
+    --berry:#d8433b;
+    --honey:#f2be3c;
+    --shell:#d9cdb2;
+    --shell-dark:#c4b797;
+    --gb0:#0f380f;
+    --gb1:#306230;
+    --gb2:#8bac0f;
+    --gb3:#9bbc0f;
+    --pixel:'Press Start 2P', 'Courier New', monospace;
+    --silk:'Silkscreen', 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background-color:var(--parchment);
+    background-image:radial-gradient(rgba(36,56,43,.05) 1px, transparent 1px);
+    background-size:22px 22px;
+    display:flex;align-items:center;justify-content:center;
+    padding:30px 20px 56px;
+    font-family:var(--pixel);
+    color:var(--ink);
+  }
+
+  /* ---------- DMG SHELL ---------- */
+  .gameboy{
+    width:100%;max-width:460px;
+    background:var(--shell);
+    border:4px solid var(--bark);
+    border-radius:8px 8px 56px 8px;
+    box-shadow:9px 9px 0 var(--bark), inset 0 0 0 3px var(--shell-dark), 0 20px 40px rgba(36,56,43,.25);
+    padding:24px 26px 34px;
+    position:relative;
+  }
+  .brand-stripe{
+    text-align:center;
+    font-size:7px;letter-spacing:1.5px;color:var(--bark);
+    opacity:.55;margin-bottom:16px;border-bottom:2px solid rgba(36,56,43,.2);
+    padding-bottom:12px;
+  }
+  .brand-stripe b{font-style:italic;font-size:8px;}
+
+  .gb-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .power{display:flex;align-items:center;gap:8px;font-size:7px;color:var(--bark);}
+  .power .led{
+    width:10px;height:10px;border-radius:50%;background:var(--berry);
+    border:2px solid var(--bark);box-shadow:0 0 8px 2px rgba(216,67,59,.7);
+    animation:blink 1.5s steps(2,end) infinite;
+  }
+  @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:.35;}}
+  .batt{font-size:7px;color:var(--bark);opacity:.8;}
+
+  /* ---------- SCREEN BEZEL ---------- */
+  .bezel{
+    background:#8d8b84;
+    border:4px solid var(--bark);
+    border-radius:8px 8px 26px 8px;
+    box-shadow:inset 3px 3px 0 rgba(0,0,0,.25), inset -3px -3px 0 rgba(255,255,255,.25);
+    padding:18px 22px 20px;
+    position:relative;
+  }
+  .bezel-labels{
+    display:flex;justify-content:space-between;
+    font-size:6px;color:#e7e4db;opacity:.8;margin-bottom:9px;letter-spacing:1px;
+  }
+  .bezel-labels .red{color:#e07a72;}
+
+  /* ---------- LCD ---------- */
+  .lcd{
+    background:var(--gb3);
+    border:4px solid var(--gb0);
+    box-shadow:inset 4px 4px 0 rgba(15,56,15,.25);
+    padding:14px 14px 12px;
+    min-height:270px;
+    position:relative;
+    overflow:hidden;
+  }
+  .lcd::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,
+      rgba(15,56,15,0) 0, rgba(15,56,15,0) 3px,
+      rgba(15,56,15,.07) 3px, rgba(15,56,15,.07) 4px);
+  }
+
+  /* trainer + dialogue */
+  .intro{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;}
+  .trainer{
+    flex:none;width:58px;height:70px;
+    background:var(--gb2);
+    border:3px solid var(--gb0);
+    display:flex;align-items:flex-end;justify-content:center;
+    box-shadow:3px 3px 0 var(--gb1);
+  }
+  .trainer svg{image-rendering:pixelated;}
+  .dialogue{
+    flex:1;border:3px solid var(--gb0);
+    background:var(--gb3);
+    box-shadow:3px 3px 0 var(--gb1);
+    padding:10px 11px 12px;
+    position:relative;
+    min-height:70px;
+  }
+  .dialogue p{margin:0;font-size:9px;line-height:1.7;color:var(--gb0);}
+  .dialogue .cont{
+    position:absolute;right:9px;bottom:6px;font-size:10px;color:var(--gb0);
+    animation:blink 1s steps(2,end) infinite;
+  }
+
+  /* menu list */
+  .menu-label{font-size:7px;color:var(--gb1);margin-bottom:8px;letter-spacing:1px;}
+  .menu{list-style:none;margin:0;padding:0;}
+  .menu li{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:9px;color:var(--gb0);
+    padding:7px 4px;line-height:1.2;
+    border-bottom:2px dotted var(--gb1);
+  }
+  .menu li .cur{display:inline-block;width:13px;flex:none;}
+  .menu li.sel{background:var(--gb1);color:var(--gb3);}
+  .menu li.sel .tag{color:var(--gb3);}
+  .menu li.sel .cur{animation:blink .9s steps(2,end) infinite;}
+  .menu .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+  .menu .tag{font-size:7px;color:var(--gb1);margin-left:8px;flex:none;}
+
+  .status{
+    margin-top:14px;padding-top:10px;border-top:3px solid var(--gb0);
+    display:flex;justify-content:space-between;
+    font-size:8px;color:var(--gb0);
+  }
+  .status .a-key{animation:blink 1.2s steps(2,end) infinite;}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 18px 0;
+  }
+  .dpad{position:relative;width:74px;height:74px;}
+  .dpad::before,.dpad::after{content:"";position:absolute;background:var(--ink);border:3px solid var(--bark);}
+  .dpad::before{left:26px;top:0;width:22px;height:74px;}
+  .dpad::after{top:26px;left:0;width:74px;height:22px;}
+  .dpad .dot{position:absolute;left:30px;top:30px;width:14px;height:14px;background:var(--ink);border:3px solid var(--bark);z-index:1;}
+
+  .ab{display:flex;gap:18px;align-items:flex-end;transform:rotate(-16deg);padding-bottom:8px;}
+  .ab-btn{text-align:center;}
+  .ab-btn .key{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--berry);
+    border:4px solid var(--bark);
+    box-shadow:3px 4px 0 rgba(36,56,43,.55);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--cream);font-family:var(--pixel);font-size:15px;
+  }
+  .ab-btn .lbl{font-size:7px;color:var(--bark);margin-top:8px;}
+
+  .startsel{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:22px;}
+  .pill{
+    width:36px;height:11px;border-radius:8px;
+    background:var(--shell-dark);border:3px solid var(--bark);
+    transform:rotate(-18deg);
+  }
+  .pill-label{font-size:6px;color:var(--bark);margin-left:4px;}
+
+  .caption{
+    position:fixed;bottom:10px;left:0;right:0;text-align:center;
+    font-family:var(--silk);font-size:10px;color:var(--bark);opacity:.45;
+    letter-spacing:1px;
+  }
+  @media(max-width:500px){
+    .gameboy{padding:18px 16px 26px;}
+    .lcd{padding:10px;}
+    .menu li{font-size:8px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="gameboy">
+    <div class="brand-stripe"><b>DOT MATRIX WITH STEREO SOUND</b></div>
+
+    <div class="gb-topbar">
+      <div class="power"><span class="led"></span> POWER</div>
+      <div class="batt">BATTERY ▮▮▮▯</div>
+    </div>
+
+    <div class="bezel">
+      <div class="bezel-labels"><span class="red">● BATTERY</span><span>BOX POKéDEX</span></div>
+      <div class="lcd">
+
+        <div class="intro">
+          <div class="trainer">
+            <svg viewBox="0 0 10 10" width="50" height="60" shape-rendering="crispEdges" aria-label="trainer sprite">
+              <rect x="3" y="0" width="4" height="1" fill="#0f380f"/>
+              <rect x="2" y="1" width="6" height="1" fill="#0f380f"/>
+              <rect x="3" y="2" width="4" height="2" fill="#0f380f"/>
+              <rect x="4" y="2" width="1" height="1" fill="#9bbc0f"/>
+              <rect x="6" y="2" width="1" height="1" fill="#9bbc0f"/>
+              <rect x="4" y="3" width="2" height="1" fill="#8bac0f"/>
+              <rect x="2" y="4" width="6" height="4" fill="#0f380f"/>
+              <rect x="1" y="5" width="1" height="3" fill="#0f380f"/>
+              <rect x="8" y="5" width="1" height="3" fill="#0f380f"/>
+              <rect x="2" y="8" width="2" height="2" fill="#0f380f"/>
+              <rect x="6" y="8" width="2" height="2" fill="#0f380f"/>
+            </svg>
+          </div>
+          <div class="dialogue">
+            <p>Choose an entry!</p>
+            <span class="cont">▼</span>
+          </div>
+        </div>
+
+        <div class="menu-label">— POKEDEX MENU —</div>
+        <ul class="menu">
+          <li class="sel"><span class="cur">▶</span><span class="nm">IRIS ERP</span><span class="tag">INFRA</span></li>
+          <li><span class="cur"></span><span class="nm">EXTENSIONS SCANNER</span><span class="tag">SECURITY</span></li>
+          <li><span class="cur"></span><span class="nm">RUPEERAIL</span><span class="tag">WEB3</span></li>
+          <li><span class="cur"></span><span class="nm">PRIVATE RAG</span><span class="tag">AI</span></li>
+        </ul>
+
+        <div class="status"><span>PAGE 1/3</span><span class="a-key">[A] SELECT</span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="dpad"><span class="dot"></span></div>
+      <div class="ab">
+        <div class="ab-btn"><div class="key">B</div><div class="lbl">B</div></div>
+        <div class="ab-btn"><div class="key">A</div><div class="lbl">A</div></div>
+      </div>
+    </div>
+
+    <div class="startsel">
+      <div class="pill"></div><span class="pill-label">SELECT</span>
+      <div class="pill"></div><span class="pill-label">START</span>
+    </div>
+  </div>
+
+  <div class="caption">DESIGN C — prototype mockup</div>
+</body>
+</html>

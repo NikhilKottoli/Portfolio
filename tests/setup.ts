@@ -145,6 +145,21 @@ beforeAll(() => {
         globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
     }
 
+    // jsdom does not implement media playback. The site's default-on BGM
+    // should be exercisable without noisy "Not implemented" warnings.
+    if (window.HTMLMediaElement) {
+        Object.defineProperty(window.HTMLMediaElement.prototype, 'play', {
+            configurable: true,
+            writable: true,
+            value: vi.fn(() => Promise.resolve()),
+        });
+        Object.defineProperty(window.HTMLMediaElement.prototype, 'pause', {
+            configurable: true,
+            writable: true,
+            value: vi.fn(),
+        });
+    }
+
     if (!window.matchMedia) {
         window.matchMedia = ((query: string) => ({
             matches: false,

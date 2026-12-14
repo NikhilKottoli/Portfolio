@@ -14,20 +14,15 @@ type SoundContextType = {
 const SoundContext = createContext<SoundContextType | null>(null);
 
 const BGM_STORAGE_KEY = 'bgm-playing';
-
-// A gentle C-major arpeggio (C4 E4 G4 C5 G4 E4) repeated as a loop.
-const BGM_PATTERN = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
-const NOTE_DURATION = 0.2; // seconds per note
-const SCHEDULE_AHEAD = 0.3; // seconds of audio scheduled in advance
-const TICK_MS = 50; // scheduler cadence
-
-type ActiveNode = { osc: OscillatorNode; gain: GainNode };
+const BGM_SRC = '/audio/littleroot-town.mp3';
+const BGM_VOLUME = 0.22;
 
 function readStoredBgm(): boolean {
     try {
-        return localStorage.getItem(BGM_STORAGE_KEY) === 'true';
+        // Music is opt-out: new visitors get the Little Root Town theme by default.
+        return localStorage.getItem(BGM_STORAGE_KEY) !== 'false';
     } catch {
-        return false;
+        return true;
     }
 }
 
@@ -42,15 +37,10 @@ function persistBgm(playing: boolean): void {
 export function SoundProvider({ children }: { children: React.ReactNode }) {
     const [isBgmPlaying, setIsBgmPlaying] = useState(false);
     const audioContextRef = useRef<AudioContext | null>(null);
-    const bgmIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-    const activeNodesRef = useRef<ActiveNode[]>([]);
+    const bgmRef = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
 
-    /**
-     * Lazily construct the Web Audio context. This is only ever called from a
-     * user-triggered handler (toggle/play), never during render or on mount,
-     * so jsdom-based tests that only mount the provider are unaffected.
-     */
+    /** Sound effects still use Web Audio and are created only after user interaction. */
     const getAudioContext = useCallback((): AudioContext | null => {
         if (audioContextRef.current) return audioContextRef.current;
         if (typeof window === 'undefined') return null;
@@ -76,101 +66,56 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         }
     }, []);
 
+    /** Lazily create the real, locally hosted background track. */
+    const getBgm = useCallback((): HTMLAudioElement | null => {
+        if (bgmRef.current) return bgmRef.current;
+        if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+
+        const audio = new Audio(BGM_SRC);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = BGM_VOLUME;
+        bgmRef.current = audio;
+        return audio;
+    }, []);
+
     const setPlaying = useCallback((playing: boolean) => {
         playingRef.current = playing;
         setIsBgmPlaying(playing);
         persistBgm(playing);
     }, []);
 
-    /** Schedule one short, low-volume note and remember it for cleanup. */
-    const scheduleNote = useCallback((ctx: AudioContext, frequency: number, time: number) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(frequency, time);
-
-        gain.gain.setValueAtTime(0.0001, time);
-        gain.gain.exponentialRampToValueAtTime(0.05, time + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, time + NOTE_DURATION);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(time);
-        osc.stop(time + NOTE_DURATION + 0.02);
-
-        const node: ActiveNode = { osc, gain };
-        activeNodesRef.current.push(node);
-        osc.onended = () => {
-            activeNodesRef.current = activeNodesRef.current.filter((entry) => entry !== node);
-        };
-    }, []);
-
-    const stopScheduledAudio = useCallback(() => {
-        if (bgmIntervalRef.current !== null) {
-            clearInterval(bgmIntervalRef.current);
-            bgmIntervalRef.current = null;
-        }
-
-        activeNodesRef.current.forEach(({ osc, gain }) => {
-            try {
-                osc.stop();
-            } catch {
-                // The oscillator may already have ended.
-            }
-            try {
-                osc.disconnect();
-            } catch {
-                // Already disconnected.
-            }
-            try {
-                gain.disconnect();
-            } catch {
-                // Already disconnected.
-            }
-        });
-        activeNodesRef.current = [];
-    }, []);
-
     const playBgm = useCallback(() => {
         setPlaying(true);
 
-        // Idempotent: never start a second scheduler on top of a running one.
-        if (bgmIntervalRef.current !== null) return;
+        const audio = getBgm();
+        if (!audio || !audio.paused) return;
 
-        const ctx = getAudioContext();
-        if (!ctx) return; // No AudioContext available: keep the state flip, skip sound.
-        resumeContext(ctx);
-
-        let nextNoteTime = ctx.currentTime + 0.05;
-        let noteIndex = 0;
-
-        const scheduler = () => {
-            if (!audioContextRef.current) return;
-            while (nextNoteTime < audioContextRef.current.currentTime + SCHEDULE_AHEAD) {
-                scheduleNote(audioContextRef.current, BGM_PATTERN[noteIndex % BGM_PATTERN.length], nextNoteTime);
-                nextNoteTime += NOTE_DURATION;
-                noteIndex += 1;
+        try {
+            const playback = audio.play();
+            if (playback) {
+                void playback.catch(() => {
+                    // Browsers can reject autoplay. The interaction listeners
+                    // below retry without changing the visitor's preference.
+                });
             }
-        };
-
-        bgmIntervalRef.current = setInterval(scheduler, TICK_MS);
-        scheduler();
-    }, [getAudioContext, resumeContext, scheduleNote, setPlaying]);
+        } catch {
+            // Older browsers may throw synchronously instead of rejecting.
+        }
+    }, [getBgm, setPlaying]);
 
     const stopBgm = useCallback(() => {
-        stopScheduledAudio();
+        bgmRef.current?.pause();
         setPlaying(false);
-    }, [setPlaying, stopScheduledAudio]);
+    }, [setPlaying]);
 
     const playPokeball = useCallback(() => {
         const ctx = getAudioContext();
         if (!ctx) return;
         resumeContext(ctx);
 
-        // Classic Pokéball open: quick ascending arpeggio
-        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        // Classic Pokéball open: quick ascending arpeggio.
+        const notes = [523.25, 659.25, 783.99, 1046.5];
         const now = ctx.currentTime;
 
         notes.forEach((freq, i) => {
@@ -189,7 +134,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
             osc.stop(now + i * 0.06 + 0.2);
         });
 
-        // Add a little "pop" at the end
+        // Add a little "pop" at the end.
         const popOsc = ctx.createOscillator();
         const popGain = ctx.createGain();
         popOsc.type = 'sine';
@@ -210,7 +155,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'square';
-        osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
         gain.gain.setValueAtTime(0.04, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
         osc.connect(gain);
@@ -224,17 +169,37 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         else playBgm();
     }, [playBgm, stopBgm]);
 
-    // Restore only the saved preference. No audio is constructed or started here.
+    // Start by default, except when the visitor explicitly paused previously.
     useEffect(() => {
-        const stored = readStoredBgm();
-        playingRef.current = stored;
-        setIsBgmPlaying(stored);
-    }, []);
+        const shouldPlay = readStoredBgm();
+        playingRef.current = shouldPlay;
+        setIsBgmPlaying(shouldPlay);
 
-    // Tear down any audio that was created by user interaction on unmount.
+        if (shouldPlay) playBgm();
+
+        // An audible autoplay attempt can be blocked until a user gesture.
+        // Keep the preference on and retry only while the audio is paused.
+        const retryAutoplay = () => {
+            if (playingRef.current && bgmRef.current?.paused) playBgm();
+        };
+
+        window.addEventListener('pointerdown', retryAutoplay);
+        window.addEventListener('keydown', retryAutoplay);
+        window.addEventListener('touchstart', retryAutoplay);
+
+        return () => {
+            window.removeEventListener('pointerdown', retryAutoplay);
+            window.removeEventListener('keydown', retryAutoplay);
+            window.removeEventListener('touchstart', retryAutoplay);
+        };
+    }, [playBgm]);
+
+    // Tear down every audio resource on unmount.
     useEffect(() => {
         return () => {
-            stopScheduledAudio();
+            bgmRef.current?.pause();
+            bgmRef.current = null;
+
             const ctx = audioContextRef.current;
             if (ctx) {
                 try {
@@ -245,7 +210,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
                 audioContextRef.current = null;
             }
         };
-    }, [stopScheduledAudio]);
+    }, []);
 
     return (
         <SoundContext.Provider value={{ playBgm, stopBgm, playPokeball, playSelect, isBgmPlaying, toggleBgm }}>

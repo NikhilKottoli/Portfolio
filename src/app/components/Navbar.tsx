@@ -231,6 +231,19 @@ const Navbar = () => {
                                         {social.label}
                                     </a>
                                 ))}
+                                <button
+                                    type="button"
+                                    onClick={toggleBgm}
+                                    aria-label={isBgmPlaying ? 'Pause music' : 'Play music'}
+                                    title={isBgmPlaying ? 'Pause music' : 'Play music'}
+                                    className="pk-btn px-2.5 py-1.5 font-pixel-ui text-[0.56rem] uppercase tracking-[0.12em]"
+                                >
+                                    <PixelIcon
+                                        name={isBgmPlaying ? 'speaker' : 'speakerOff'}
+                                        className="h-3 w-3"
+                                    />
+                                    Music
+                                </button>
                                 <Link
                                     href="/resume"
                                     className="pk-btn pk-btn-leaf px-2.5 py-1.5 font-pixel-ui text-[0.56rem] uppercase tracking-[0.12em]"

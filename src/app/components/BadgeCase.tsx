@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import PixelIcon from './pixel/PixelIcon';
 import PixelBadge from './pixel/PixelBadge';
@@ -9,54 +10,28 @@ import Reveal from './pixel/Reveal';
 import SectionHeading from './SectionHeading';
 import MenuSelector from './pixel/MenuSelector';
 import { badges, badgeKinds, type Badge, type BadgeKind } from '../data/badges';
-import { badgeSprites, badgePalette, type BadgeArt } from './pixel/badgeSprites';
 
 const BADGE_TABS: Array<BadgeKind | 'All'> = ['All', ...badgeKinds];
 
 const tabId = (entry: BadgeKind | 'All') =>
     `badges-tab-${entry.toLowerCase().replace(/\s+/g, '-')}`;
 
-type BadgeSpriteProps = {
-    art: BadgeArt;
+type BadgeImageProps = {
+    badge: Badge;
     className?: string;
 };
 
-/**
- * Renders a badge emblem as crisp-edged SVG.
- *
- * Badge emblems use their own palette so they stay visually separate from
- * the trainer sprites.
- */
-const BadgeSprite = ({ art, className = '' }: BadgeSpriteProps) => {
-    const width = art.rows[0]?.length ?? 16;
-    const height = art.rows.length;
-    const paths = new Map<string, string[]>();
-
-    art.rows.forEach((row, y) => {
-        [...row].forEach((char, x) => {
-            const colour = badgePalette[char];
-            if (!colour) return;
-            const existing = paths.get(colour) ?? [];
-            existing.push(`M${x} ${y}h1v1h-1z`);
-            paths.set(colour, existing);
-        });
-    });
-
-    return (
-        <svg
-            viewBox={`0 0 ${width} ${height}`}
-            className={className}
-            role="img"
-            aria-label={art.title}
-            shapeRendering="crispEdges"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            {Array.from(paths.entries()).map(([colour, data]) => (
-                <path key={colour} d={data.join('')} fill={colour} />
-            ))}
-        </svg>
-    );
-};
+/** Normal badge artwork, kept at a consistent size without pixelation. */
+const BadgeImage = ({ badge, className = '' }: BadgeImageProps) => (
+    <Image
+        src={badge.image}
+        alt={`${badge.organisation} logo`}
+        width={160}
+        height={160}
+        sizes="80px"
+        className={`h-20 w-20 shrink-0 object-contain ${className}`}
+    />
+);
 
 /**
  * A single badge in the collection grid.
@@ -81,7 +56,7 @@ const BadgeTile = ({
             className={`pk-panel-raised flex h-full w-full flex-col items-center gap-3 p-4 text-center transition-all ${isSelected ? selectedStyle : idleStyle}`}
             style={isSelected ? { backgroundColor: 'var(--leaf)', color: 'var(--cream)' } : undefined}
         >
-            <BadgeSprite art={badgeSprites[badge.sprite]} className="h-20 w-20" />
+            <BadgeImage badge={badge} />
             <span className="flex flex-col gap-1">
                 <span className="font-pixel-ui text-[0.68rem] uppercase leading-tight tracking-[0.08em]">
                     {badge.name}
@@ -112,7 +87,7 @@ const BadgeDetail = ({ badge }: { badge: Badge }) => {
     return (
         <div className="pk-panel flex h-full flex-col">
             <div className="flex items-center gap-4 border-b-[3px] border-bark bg-sand p-4 sm:p-5 flex-shrink-0">
-                <BadgeSprite art={badgeSprites[badge.sprite]} className="h-20 w-20 shrink-0" />
+                <BadgeImage badge={badge} />
                 <div className="min-w-0">
                     <PixelBadge icon="badge" tone={badge.kind === 'Award' ? 'berry' : 'leaf'}>
                         {badge.kind}

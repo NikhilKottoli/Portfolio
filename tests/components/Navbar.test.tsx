@@ -23,6 +23,7 @@ const NAV_DESTINATIONS = [
 describe('NavBar', () => {
     beforeEach(() => {
         pathState.current = '/';
+        localStorage.clear();
 
         Object.defineProperty(document.documentElement, 'scrollHeight', {
             configurable: true,
@@ -80,6 +81,18 @@ describe('NavBar', () => {
 
         await user.click(trigger);
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('offers music controls in the mobile menu', async () => {
+        const user = userEvent.setup();
+        render(<SoundProvider><NavBar /></SoundProvider>);
+
+        await user.click(screen.getByRole('button', { name: /menu/i }));
+        const menu = within(document.getElementById('trainer-menu') as HTMLElement);
+        const toggle = menu.getByRole('button', { name: 'Pause music' });
+
+        await user.click(toggle);
+        expect(menu.getByRole('button', { name: 'Play music' })).toBeInTheDocument();
     });
 
     it('repeats the destinations inside the mobile menu', async () => {

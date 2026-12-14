@@ -12,8 +12,8 @@ export type BadgeKind = 'Employment' | 'Award' | 'Open Source' | 'Leadership';
 export type Badge = {
     /** Stable identifier. */
     id: string;
-    /** Which sprite in `badgeSprites` to draw. */
-    sprite: 'microsoft' | 'microsoft32' | 'ethglobal' | 'polkadot' | 'freebsd' | 'iris' | 'leadership' | 'tee' | 'rails';
+    /** Normal PNG artwork shown in the badge case. */
+    image: string;
     /** Badge title. */
     name: string;
     /** Organisation, event or project the badge comes from. */
@@ -37,7 +37,7 @@ export type Badge = {
 export const badges: Badge[] = [
     {
         id: 'microsoft-internship',
-        sprite: 'microsoft32',
+        image: '/badges/microsoft.png',
         name: 'Microsoft Internship',
         organisation: 'Microsoft — MAI Extensions Security',
         period: 'May 2026 – Jul 2026',
@@ -52,7 +52,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'ethglobal-finalist',
-        sprite: 'ethglobal',
+        image: '/badges/ethglobal.png',
         name: 'ETH Global Finalist',
         organisation: 'ETH Global Mumbai 2026 — Arc Track',
         period: 'November 2026',
@@ -67,7 +67,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'polkadot-first',
-        sprite: 'polkadot',
+        image: '/badges/polkadot.png',
         name: 'Polkadot Cloud Winner',
         organisation: 'Build Resilient Apps with Polkadot Cloud',
         period: '2025',
@@ -82,7 +82,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'freebsd-upstream',
-        sprite: 'freebsd',
+        image: '/badges/freebsd.png',
         name: 'FreeBSD Upstream',
         organisation: 'FreeBSD Project',
         period: 'April 2026',
@@ -97,7 +97,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'iris-maintainer',
-        sprite: 'iris',
+        image: '/badges/iris.png',
         name: 'IRIS Maintainer',
         organisation: "IRIS — NITK's Administrative System",
         period: 'October 2024 – Present',
@@ -112,7 +112,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'near-tee-winner',
-        sprite: 'tee',
+        image: '/badges/near.png',
         name: 'NOVA SDK Winner',
         organisation: 'NEARCON Innovation Sandbox',
         period: 'January 2026 – March 2026',
@@ -127,7 +127,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'ieee-leadership',
-        sprite: 'leadership',
+        image: '/badges/ieee.png',
         name: 'IEEE Executive',
         organisation: 'IEEE NITK Student Branch',
         period: 'October 2024 – Present',
@@ -141,7 +141,7 @@ export const badges: Badge[] = [
     },
     {
         id: 'rails-upstream',
-        sprite: 'rails',
+        image: '/badges/rails.png',
         name: 'Rails Upstream',
         organisation: 'Ruby on Rails',
         period: 'October – November 2025',

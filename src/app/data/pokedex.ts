@@ -53,7 +53,7 @@ export const pokedexEntries: PokedexEntry[] = [
         category: 'Infrastructure · Open Source',
         tech: ['Ruby on Rails', 'MariaDB', 'Nginx', 'MySQL'],
         repoUrl: 'https://github.com/iris-nitk/iris',
-        logo: '/experience/iris.png',
+        logo: '/badges/iris.png',
         description:
             'IRIS is the official student-led administrative system of NITK Surathkal, used for academic operations by more than 23,000 students and staff. The trainer serves as Head of Maintenance, responsible for code quality, upgrades and the continued stability of the platform.',
         problem:
@@ -79,7 +79,7 @@ export const pokedexEntries: PokedexEntry[] = [
         icon: 'shield',
         category: 'Security · Cloud Infrastructure',
         tech: ['C#', '.NET', 'Azure', 'MCP'],
-        logo: '/experience/microsoft.png',
+        logo: '/badges/microsoft.png',
         description:
             'A cloud-scale malware scanning platform built for the MAI Extensions Security team at Microsoft. It distributes the scan of a 30K+ extension catalogue across Azure and exposes the resulting verdicts through MCP tooling.',
         problem:
@@ -105,7 +105,7 @@ export const pokedexEntries: PokedexEntry[] = [
         category: 'Blockchain · Web3',
         tech: ['Solidity', 'React', 'Account Abstraction', 'ERC-4337', 'TypeScript'],
         repoUrl: 'https://github.com/NikhilKottoli/RupeeRail',
-        logo: '/projects/RupeeRail-ethglobal.png',
+        logo: '/badges/ethglobal.png',
         award: 'ETH Global Mumbai 2026 Finalist — Arc Track (Best Mobile Web Consumer Agent)',
         description:
             'RupeeRail is a cross-border payments platform built on Ethereum that leverages stablecoins and ERC-4337 account abstraction to enable gasless, user-friendly transactions for users unfamiliar with crypto.',
@@ -340,7 +340,7 @@ export const pokedexEntries: PokedexEntry[] = [
         category: 'Systems · Open Source',
         tech: ['C', 'FreeBSD', 'TCP'],
         repoUrl: 'https://reviews.freebsd.org/D56535',
-        logo: '/experience/FreeBSD.png',
+        logo: '/badges/freebsd.png',
         award: 'Merged upstream — April 2026',
         description:
             'A merged contribution to the FreeBSD kernel implementing the RFC 9937 SafeACK heuristic and PRR-CRB/PRR-SSRB rate-reduction bounds, correcting RecoverFS handling in TCP loss recovery, and validating the change with packetdrill.',
